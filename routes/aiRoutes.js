@@ -62,6 +62,16 @@ router.post(
   upload.single("pdf"),
   async (req, res) => {
     try {
+      console.log("Upload route hit");
+      console.log("User:", req.user?._id);
+      console.log("File:", req.file);
+
+      if (!req.file) {
+        return res.status(400).json({
+          message: "No PDF file uploaded",
+        });
+      }
+
       const dataBuffer = fs.readFileSync(req.file.path);
       const pdfData = await pdfParse(dataBuffer);
 
@@ -73,13 +83,19 @@ router.post(
         user: req.user._id,
       });
 
-      res.status(201).json({ message: "PDF uploaded successfully", note });
+      res.status(201).json({
+        message: "PDF uploaded successfully",
+        note,
+      });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("UPLOAD ERROR:", error);
+
+      res.status(500).json({
+        message: error.message,
+      });
     }
   }
 );
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Summary
 // ─────────────────────────────────────────────────────────────────────────────
